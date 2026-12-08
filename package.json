@@ -20,6 +20,6 @@
     "verify": "npm run tokens:check && npm run check && npm test"
   },
   "devDependencies": {
-    "html-validate": "^11.22.1"
+    "html-validate": "^11.25.0"
   }
 }
