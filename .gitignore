@@ -3,3 +3,15 @@ _site/
 .lighthouseci/
 *.log
 .DS_Store
+
+# Generated OS metadata, Python bytecode and HTML reports
+._*
+__MACOSX/
+Thumbs.db
+Desktop.ini
+desktop.ini
+__pycache__/
+*.pyc
+*.pyo
+htmlcov/
+playwright-report/
