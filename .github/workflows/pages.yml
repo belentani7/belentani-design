@@ -1,10 +1,10 @@
 name: Deploy Pages
 
-# Solo la rama por defecto publica. Un push a una rama de trabajo ya no puede
-# sobrescribir produccion: eso lo cubre CI, que no despliega.
+# CANONICAL: este workflow solo publica main. Mantener la rama duck historica
+# hasta comprobar la migracion y la politica del entorno github-pages.
 on:
   push:
-    branches: [duck]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,11 +18,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     name: Verificar y empaquetar
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
@@ -43,6 +46,7 @@ jobs:
           path: _site
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Publicar
     needs: build
     runs-on: ubuntu-latest
@@ -67,6 +71,14 @@ jobs:
           done
           echo "::error::El artefacto github-pages no aparece tras 150 s (actions/deploy-pages#451)"
           exit 1
+
+      - name: Confirmar que el SHA sigue siendo el main canonico
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test "$latest" = "$GITHUB_SHA"
 
       - id: deployment
         uses: actions/deploy-pages@v5
